@@ -1,0 +1,38 @@
+{
+    "geode": "6.0.0",
+    "gd": {
+        "win": "2.209",
+        "android": "2.209",
+        "mac": "2.209",
+        "ios": "2.209"
+    },
+    "id": "custom.ai-auto-layout",
+    "name": "AI Auto Layout",
+    "version": "v1.0.0",
+    "developer": "CustomDev",
+    "description": "Generates playable Geometry Dash layouts with procedural AI patterns directly in the editor.",
+    "settings": {
+        "length-blocks": {
+            "name": "Layout Length (Blocks)",
+            "description": "How many blocks long each generated section should be.",
+            "type": "int",
+            "default": 80,
+            "min": 20,
+            "max": 300
+        },
+        "difficulty": {
+            "name": "Difficulty (1-5)",
+            "description": "1 = Easy, 3 = Harder/Insane, 5 = Demon spacing & timings.",
+            "type": "int",
+            "default": 3,
+            "min": 1,
+            "max": 5
+        },
+        "switch-gamemodes": {
+            "name": "Auto Gamemode Portals",
+            "description": "Automatically mix Cube, Ship, Ball, and Wave portals.",
+            "type": "bool",
+            "default": true
+        }
+    }
+}
