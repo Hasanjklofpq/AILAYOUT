@@ -1,79 +1,57 @@
- - uses: geode-sdk/build-geode-mod@main
-  with:
-    # Which version of the SDK to use. Set to "nightly" for latest commit, "latest" for latest release, "given" for the version in the mod.json.
-    # Default: given
-    sdk: ''
+name: Build Geode Mod
 
-    # Which CLI version to use.
-    # Default: latest
-    cli: ''
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "**"
 
-    # Extra arguments passed to CMake when configuring.
-    configure-args: ''
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        config:
+        - name: Windows
+          os: windows-latest
 
-    # Extra arguments passed to CMake when building.
-    build-args: ''
+        - name: macOS
+          os: macos-latest
 
-    # Which build configuration to use.
-    # Default: Release
-    build-config: ''
+        - name: iOS
+          os: macos-latest
+          target: iOS
 
-    # Path to the project which to build.
-    # Default: Current directory (./)
-    path: ''
+        - name: Android32
+          os: ubuntu-latest
+          target: Android32
 
-    # Set this to true if you plan on merging .geode files later. See the README for more info.
-    # Default: false
-    combine: ''
+        - name: Android64
+          os: ubuntu-latest
+          target: Android64
 
-    # Geode target to build for. Can be either "Win64", "MacOS", "iOS", "Android32" or "Android64".
-    # Default: What is appropriate for the current platform, so:
-    #  - Win64 on Windows runners
-    #  - MacOS on MacOS runners
-    #  - Android64 on Linux runners
-    target: ''
+    name: ${{ matrix.config.name }}
+    runs-on: ${{ matrix.config.os }}
 
-    # What repository to use for bindings. Must be in the format "user/repo".
-    # Default: geode-sdk/bindings
-    bindings: ''
+    steps:
+      - uses: actions/checkout@v7
 
-    # Which commit/branch to use for bindings.
-    # Default: Latest commit on the main branch
-    bindings-ref: ''
+      - name: Build the mod
+        uses: geode-sdk/build-geode-mod@main
+        with:
+          combine: true
+          target: ${{ matrix.config.target }}
 
-    # The android min SDK version to target.
-    # Default: 23
-    android-min-sdk: ''
+  package:
+    name: Package builds
+    runs-on: ubuntu-latest
+    needs: ['build']
 
-    # Version of the Android NDK to use.
-    # Default: Latest version
-    android-ndk-version: ''
+    steps:
+      - uses: geode-sdk/build-geode-mod/combine@main
+        id: build
 
-    # The ccache variant to use (empty, ccache or sccache).
-    # Default: sccache on Windows and Android, empty otherwise
-    android-ndk-version: ''
-
-    # Whether to cache CPM sources.
-    # Default: true
-    use-cpm-cache: ''
-
-    # Whether to export PDB files for Windows builds.
-    # Default: false
-    export-pdb: ''
-
-    # Whether to export debug files for builds (.pdb for Windows, .dbg for Android, .dSYM for MacOS).
-    # Default: false
-    export-debug: ''
-
-    # Whether to use Link Time Optimization, improving build size at the cost of build time.
-    # Default: true
-    use-lto: ''
-
-    # Whether to bundle PDB files into the .geode package.
-    # Requires SDK v4.2.0 and CLI v3.3.0 at minimum.
-    # Default: false
-    bundle-pdb: ''
-
-    # Whether to export Breakpad symbols for Android builds.
-    # Default: false
-    export-symbols: ''
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Build Output
+          path: ${{ steps.build.outputs.build-output }} 
